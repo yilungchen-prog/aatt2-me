@@ -46,6 +46,7 @@ self.addEventListener("fetch", e => {
   e.respondWith((async () => {
     const c = await caches.open(ASSET_CACHE), hit = await c.match(u.origin + u.pathname);
     if (!hit) return fetch(r);
+    { const want = u.searchParams.get("h"); if (want && hit.headers.get("x-h") !== want) return fetch(r); } // 手機裡的是舊版（指紋不同）：先上網拿新的，等背景下載換掉
     const range = r.headers.get("range"); if (!range) return hit;
     const b = await hit.blob(), m = /bytes=(\d*)-(\d*)/.exec(range); if (!m) return hit;
     let st, en; if (m[1] === "") { st = Math.max(0, b.size - Number(m[2] || 0)); en = b.size - 1; } else { st = Number(m[1]); en = m[2] ? Math.min(Number(m[2]), b.size - 1) : b.size - 1; }
